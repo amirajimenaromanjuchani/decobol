@@ -68,3 +68,19 @@ footer{padding:0;background:repeating-linear-gradient(180deg,#0000 0 38px,#0005 
 .titulo h1 b{display:block;font-weight:600}
 .titulo a{border:1px solid #fff;padding:12px 30px}.titulo a:hover{background:#fff;color:#141414}
 .hero .minis{position:absolute;bottom:14px;left:0;right:0;z-index:2;background:none}.hero .minis img{width:84px;height:48px}
+.aparece{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}.aparece.visto{opacity:1;transform:none}
+@media(prefers-reduced-motion:no-preference){.card{animation:subir .5s ease both}.titulo{animation:subir .9s ease both}}
+@keyframes subir{from{opacity:0;transform:translateY(16px)}}
+.faq{padding:56px 0;display:grid;grid-template-columns:1fr 2fr;gap:32px;scroll-margin-top:100px}
+details{border-bottom:1px solid var(--l);padding:14px 0}summary{cursor:pointer;font-weight:600}details p{color:var(--m);padding-top:8px}
+#micoti{position:fixed;left:18px;bottom:18px;z-index:4;background:var(--o);color:#fff;font-weight:600;padding:14px 20px;border-radius:30px;box-shadow:0 6px 20px #0004}
+#coti{width:min(480px,94vw)}.item{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--l);padding:12px 0}.item button{text-decoration:underline}#coti h3{margin-bottom:8px}#coti .gold{width:100%;margin-top:12px}#pedir+.line{text-align:center}
+@media(max-width:1000px){.mapa{order:-1;min-height:280px}}
+@media(max-width:800px){
+.bar{flex-wrap:wrap;row-gap:6px}.bar>a:first-child{order:1}.bar>.round{order:2}#buscar{order:3;flex:1 1 100%}
+.cnav{scrollbar-width:none}.cnav::-webkit-scrollbar{display:none}.cnav>*{padding:10px 14px}
+.hero .foto>img{height:380px}.titulo{gap:12px;justify-content:flex-start;padding-top:56px}.foto .titulo h1{font-size:36px}.titulo span{font-size:11px}.titulo a{padding:8px 22px}
+.hero .minis{bottom:8px}.hero .minis img{width:60px;height:36px}
+.faq{grid-template-columns:1fr;padding:40px 0}
+.ficha{top:auto;bottom:12px;right:12px;max-width:200px;font-size:12px;padding:10px 12px}}
+@media(max-width:800px){.pcols{padding-bottom:88px}main h2,.faq,#cf,footer{scroll-margin-top:165px}}
