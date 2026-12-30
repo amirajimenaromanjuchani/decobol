@@ -3,10 +3,10 @@ let cats=CATS.map(nombre=>({nombre,descripcion:'',imagenes:[]})),tipo='productos
 const fotosDe=p=>p.imagenes?.length?p.imagenes:p.imagen?[p.imagen]:[];
 const galeria=l=>l.map(u=>`<img src="${esc(u)}" alt="">`).join('');
 const CAMPOS={
- productos:['nombre','categoria','precio','unidad','precio_caja','m2_por_caja','medidas','colores','descripcion'],
+ productos:['nombre','categoria','precio','unidad','precio_caja','m2_por_caja','medidas','colores','caracteristicas','descripcion'],
  categorias:['nombre','descripcion'],
  ajustes:['whatsapp','facebook','tiktok','direccion']};
-const ETIQUETAS={nombre:'Nombre',categoria:'Categoría',precio:'Precio en Bs',unidad:'Unidad',precio_caja:'Precio por caja (Bs)',m2_por_caja:'m² por caja',medidas:'Medidas',colores:'Colores (separados por coma)',descripcion:'Descripción',whatsapp:'WhatsApp con código 591',facebook:'Enlace de Facebook',tiktok:'Enlace de TikTok',direccion:'Dirección para el mapa'};
+const ETIQUETAS={nombre:'Nombre',categoria:'Categoría',precio:'Precio en Bs',unidad:'Unidad',precio_caja:'Precio por caja (Bs)',m2_por_caja:'m² por caja',medidas:'Medidas',colores:'Colores o modelos (separados por coma)',caracteristicas:'Características con icono (separadas por coma)',descripcion:'Descripción',whatsapp:'WhatsApp con código 591',facebook:'Enlace de Facebook',tiktok:'Enlace de TikTok',direccion:'Dirección para el mapa'};
 const NUM=['precio','precio_caja','m2_por_caja'];
 $('cats').insertAdjacentHTML('afterend','<div id="info"></div>');
 function info(){const c=cats.find(x=>x.nombre===$('fc').value);$('info').innerHTML=c?`<p>${esc(c.descripcion)}</p><div class="galeria">${galeria(c.imagenes||[])}</div>`:''}
@@ -46,7 +46,7 @@ function formulario(fila){
  actual=fila;quitadas=[];
  const v=tipo==='ajustes'?ajustes:fila||{};
  fotos=fila?[...(tipo==='productos'?fotosDe(fila):fila.imagenes||[])]:[];
- $('ed').innerHTML=CAMPOS[tipo].map(k=>campo(k,k==='colores'?(v[k]||[]).join(', '):v[k]??'')).join('')+(tipo==='ajustes'?'':`<div id="fotos" class="galeria"></div><label class="col">Agregar fotos (máximo ${MAX} en total)<input name="nuevas" type="file" accept="image/*" multiple></label>`)+'<button class="gold">Guardar</button>';
+ $('ed').innerHTML=CAMPOS[tipo].map(k=>campo(k,k==='colores'||k==='caracteristicas'?(v[k]||[]).join(', '):v[k]??'')).join('')+(tipo==='ajustes'?'':`<div id="fotos" class="galeria"></div><label class="col">Agregar fotos (máximo ${MAX} en total)<input name="nuevas" type="file" accept="image/*" multiple></label>`)+'<button class="gold">Guardar</button>';
  if(tipo!=='ajustes')verFotos();
 }
 function lista(){
@@ -82,7 +82,7 @@ $('ed').onsubmit=async e=>{
  }
  if(!error){
   d.imagenes=[...fotos,...subidas];
-  if(tipo==='productos'){d.imagen=d.imagenes[0];NUM.forEach(k=>d[k]=d[k]===''?null:Number(d[k]));d.colores=d.colores.split(',').map(x=>x.trim()).filter(Boolean)}
+  if(tipo==='productos'){d.imagen=d.imagenes[0];NUM.forEach(k=>d[k]=d[k]===''?null:Number(d[k]));['colores','caracteristicas'].forEach(k=>d[k]=d[k].split(',').map(x=>x.trim()).filter(Boolean))}
   else if(!actual)d.orden=cats.length+1;
   const t=db.from(tipo);
   const r=await(actual?t.update(d).eq('id',actual.id):t.insert(d)).select();
