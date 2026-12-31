@@ -31,3 +31,17 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
  const ver=new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){x.target.classList.add('visto');ver.unobserve(x.target)}}),{threshold:.1});
  document.querySelectorAll('.intro,.why,.oferta,.nuevos,.calc,.faq').forEach(el=>{el.classList.add('aparece');ver.observe(el)});
 }
+// Carrusel de fotos en la ventana del producto
+$('grid').addEventListener('click',e=>{
+ const b=e.target.closest('[data-id]');if(!b)return;
+ const l=fotosDe(items.find(p=>p.id===b.dataset.id)),img=$('det').querySelector('.two>img');
+ $('det').querySelector('.mini')?.remove();
+ const c=document.createElement('div');c.className='carrusel';
+ c.innerHTML=`<div class="pista">${l.map((u,i)=>`<img src="${esc(u)}" alt="Foto ${i+1}">`).join('')}</div>`+(l.length>1?`<button class="ant" aria-label="Foto anterior">‹</button><button class="sig" aria-label="Foto siguiente">›</button><span class="num">1 / ${l.length}</span>`:'');
+ img.replaceWith(c);
+ const pista=c.firstElementChild,actual=()=>Math.round(pista.scrollLeft/(pista.clientWidth||1));
+ const ir=i=>pista.scrollTo({left:(i+l.length)%l.length*pista.clientWidth,behavior:'smooth'});
+ pista.onscroll=()=>{const n=c.querySelector('.num');if(n)n.textContent=`${actual()+1} / ${l.length}`};
+ if(l.length>1){c.querySelector('.ant').onclick=()=>ir(actual()-1);c.querySelector('.sig').onclick=()=>ir(actual()+1)}
+ $('det').scrollTop=0;pista.scrollLeft=0;
+});

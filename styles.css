@@ -84,3 +84,14 @@ details{border-bottom:1px solid var(--l);padding:14px 0}summary{cursor:pointer;f
 .faq{grid-template-columns:1fr;padding:40px 0}
 .ficha{top:auto;bottom:12px;right:12px;max-width:200px;font-size:12px;padding:10px 12px}}
 @media(max-width:800px){.pcols{padding-bottom:88px}main h2,.faq,#cf,footer{scroll-margin-top:165px}}
+#det{width:min(940px,94vw);height:min(600px,90vh);overflow:hidden}
+#det[open]{display:flex;flex-direction:column;gap:8px}
+#det .x{float:none;align-self:flex-end}
+#det .two{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);padding-top:0}
+#det .two>.col{overflow-y:auto;min-height:0;padding-right:6px}#det .two>.col>*{flex:none}
+.carrusel{position:relative;min-width:0;min-height:0;background:var(--g)}
+.pista{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.pista::-webkit-scrollbar{display:none}
+.pista img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:start}
+.carrusel button{position:absolute;top:50%;translate:0 -50%;width:38px;height:38px;border-radius:50%;background:#000a;color:#fff;font-size:24px;line-height:1}.ant{left:8px}.sig{right:8px}
+.num{position:absolute;bottom:8px;right:8px;background:#000a;color:#fff;font-size:12px;padding:2px 10px;border-radius:20px}
+@media(max-width:800px){#det{height:90vh;padding:16px}#det .two{grid-template-rows:42% minmax(0,1fr);gap:14px}}
