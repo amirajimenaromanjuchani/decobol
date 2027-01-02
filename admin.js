@@ -36,7 +36,7 @@ $('admin').innerHTML=`<h3>Administrar la tienda</h3><div class="row" id="tabs"><
 const filas=()=>tipo==='categorias'?cats.filter(c=>c.id):items.filter(p=>!p.id.startsWith('ej'));
 function campo(k,v){
  const t=`name="${k}"`;let x;
- if(k==='categoria'||k==='unidad')x=`<select ${t}>${(k==='unidad'?['m2','caja','rollo','pieza']:CATS).map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ if(k==='categoria'||k==='unidad')x=`<select ${t}>${(k==='unidad'?['m2','caja','rollo','pieza','docena']:CATS).map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
  else if(k==='descripcion')x=`<textarea ${t} rows="3">${esc(v)}</textarea>`;
  else x=`<input ${t} value="${esc(v)}"${NUM.includes(k)?' type="number" step="0.01" min="0"':''}${k==='nombre'?' required':''}>`;
  return `<label class="col">${ETIQUETAS[k]}${x}</label>`;
@@ -54,7 +54,7 @@ function lista(){
 }
 sesion=async()=>{const{data}=await db.auth.getSession();$('login').hidden=!!data.session;$('admin').hidden=!data.session;lista();formulario(null)};
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;tipo=t;aviso('');lista();formulario(null)};
-const borrarArchivos=urls=>{const r=urls.filter(u=>u.includes('/'+BUCKET+'/')).map(u=>u.split('/').pop());if(r.length)return db.storage.from(BUCKET).remove(r)};
+const borrarArchivos=urls=>{const r=urls.filter(u=>u.includes('/'+BUCKET+'/')).map(u=>u.split('#')[0].split('/').pop());if(r.length)return db.storage.from(BUCKET).remove(r)};
 async function refrescar(msg){await cargar();lista();formulario(null);aviso(msg)}
 $('lista').onclick=async e=>{
  const b=e.target.closest('button');if(!b)return;const{ed,del}=b.dataset;

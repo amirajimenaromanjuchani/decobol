@@ -45,3 +45,85 @@ $('grid').addEventListener('click',e=>{
  if(l.length>1){c.querySelector('.ant').onclick=()=>ir(actual()-1);c.querySelector('.sig').onclick=()=>ir(actual()+1)}
  $('det').scrollTop=0;pista.scrollLeft=0;
 });
+
+// Videos: solo se muestran los que existan en la carpeta "videos"
+const sinMovimiento=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const alVer=new IntersectionObserver(l=>l.forEach(x=>{
+ if(x.isIntersecting&&!sinMovimiento)x.target.play().catch(()=>{});else x.target.pause();
+}),{threshold:.3});
+document.querySelectorAll('.videos video').forEach(v=>{
+ v.onloadedmetadata=()=>{v.closest('section').hidden=false;v.controls=sinMovimiento;alVer.observe(v)};
+ v.onerror=()=>v.closest('figure').remove();
+ v.src=v.dataset.src;
+});
+// Video de portada (opcional): videos/portada.mp4 reemplaza la foto
+const portada=document.createElement('video');
+Object.assign(portada,{muted:true,loop:true,playsInline:true,className:'fondo'});
+portada.onloadeddata=()=>{document.querySelector('.hero .foto').prepend(portada);document.getElementById('grande').hidden=true;document.querySelector('.minis').hidden=true;if(!sinMovimiento)portada.play().catch(()=>{})};
+if(!sinMovimiento)portada.src='videos/portada.mp4';
+$('pormayor').href=link('Hola Decobol, quiero cotizar por mayor.');
+
+// Efectos visuales de la página
+(() => {
+ if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+ document.body.classList.add('fx');
+
+ // Barra de avance
+ const barra = document.createElement('div');
+ barra.id = 'barra';
+ document.body.append(barra);
+ addEventListener('scroll', () => {
+  const m = document.documentElement.scrollHeight - innerHeight;
+  barra.style.scale = (m ? scrollY / m : 0) + ' 1';
+ });
+
+ // Entrada escalonada al bajar
+ const obs = new IntersectionObserver(l => l.filter(x => x.isIntersecting).forEach((x, i) => {
+  const e = x.target;
+  e.style.transitionDelay = i * 90 + 'ms';
+  e.classList.add('entra');
+  e.classList.remove('sale');
+  obs.unobserve(e);
+  setTimeout(() => { e.classList.remove('entra'); e.style.transitionDelay = '' }, 1200);
+ }));
+ const revelar = s => document.querySelectorAll(s).forEach(e => { e.classList.add('sale'); obs.observe(e) });
+ revelar('.why li,.nuevos article,.mayor>*');
+
+ // Cinta con los nombres de los productos
+ const cinta = document.createElement('div');
+ cinta.className = 'cinta';
+ cinta.setAttribute('aria-hidden', 'true');
+ cinta.hidden = true;
+ document.querySelector('.datos').before(cinta);
+ const actualizar = () => {
+  revelar('#grid .card:not(.sale)');
+  if (cinta.hidden && items.length) {
+   const n = items.map(p => `<span>${esc(p.nombre)}</span>`).join('');
+   cinta.innerHTML = `<div>${n}${n}</div>`;
+   cinta.hidden = false;
+  }
+ };
+ new MutationObserver(actualizar).observe($('grid'), { childList: true });
+ actualizar();
+})();
+
+// Sección "¿Qué espacio quieres renovar?"
+document.querySelectorAll('[data-esp]').forEach(b=>b.onclick=()=>{
+ document.querySelector('#cats [data-c=""]').click();$('fq').value='';pintar();
+ const r=new RegExp(b.dataset.esp,'i');
+ document.querySelectorAll('#grid .card').forEach(c=>{c.hidden=!r.test(c.querySelector('b').textContent);c.classList.remove('sale')});
+ $('msg').textContent='Mostrando: '+b.querySelector('b').textContent+'. Toca "Todo" para ver el catálogo completo.';
+ $('catalogo').scrollIntoView();
+});
+(()=>{const s=document.querySelector('.espacios'),p=[...s.querySelectorAll('button')];let i=0,t;
+p.forEach(b=>b.querySelector('span').insertAdjacentHTML('beforeend','<i>Ver productos →</i>'));
+const abrir=n=>{i=n;p.forEach((b,k)=>b.classList.toggle('abierto',k===n))};
+const girar=()=>{clearInterval(t);t=setInterval(()=>abrir((i+1)%p.length),2800)};
+p.forEach((b,k)=>{b.onpointerenter=()=>{clearInterval(t);abrir(k)};b.onpointerleave=girar});
+new IntersectionObserver(e=>{const v=e[0].isIntersecting;s.classList.toggle('ver',v);if(v){abrir(0);girar()}else clearInterval(t)},{threshold:.25}).observe(s)})();
+
+// Videos en abanico
+(()=>{const c=document.querySelector('.videos>div');c.classList.add('abanico');
+const medir=()=>[...c.children].forEach((g,i)=>{g.dataset.n=i+1;g.style.setProperty('--x',(c.clientWidth/2-(g.offsetLeft-c.offsetLeft)-g.offsetWidth/2)+'px');g.style.setProperty('--y',(c.clientHeight/2-(g.offsetTop-c.offsetTop)-g.offsetHeight/2)+'px');g.style.setProperty('--r',[-16,-6,6,16][i%4]+'deg');g.style.setProperty('--d',i*.14+'s')});
+new ResizeObserver(medir).observe(c);
+new IntersectionObserver(e=>{const v=e[0].intersectionRatio>.25;if(v)c.classList.add('ver');else if(!e[0].isIntersecting)c.classList.remove('ver')},{threshold:[0,.25]}).observe(c)})();
