@@ -127,3 +127,36 @@ new IntersectionObserver(e=>{const v=e[0].isIntersecting;s.classList.toggle('ver
 const medir=()=>[...c.children].forEach((g,i)=>{g.dataset.n=i+1;g.style.setProperty('--x',(c.clientWidth/2-(g.offsetLeft-c.offsetLeft)-g.offsetWidth/2)+'px');g.style.setProperty('--y',(c.clientHeight/2-(g.offsetTop-c.offsetTop)-g.offsetHeight/2)+'px');g.style.setProperty('--r',[-16,-6,6,16][i%4]+'deg');g.style.setProperty('--d',i*.14+'s')});
 new ResizeObserver(medir).observe(c);
 new IntersectionObserver(e=>{const v=e[0].intersectionRatio>.25;if(v)c.classList.add('ver');else if(!e[0].isIntersecting)c.classList.remove('ver')},{threshold:[0,.25]}).observe(c)})();
+
+// Ficha del producto: opciones como botones, cantidad, descripción plegable y barra de compra
+$('grid').addEventListener('click',e=>{
+ if(!e.target.closest('[data-id]'))return;
+ const det=$('det'),col=det.querySelector('.two>.col');
+ det.querySelector('.x').setAttribute('aria-label','Cerrar');
+ // descripción: dos líneas a la vista y el resto plegado
+ const desc=col.querySelector('.price+p'),lineas=desc.textContent.split('\n').map(x=>x.trim()).filter(Boolean);
+ if(lineas.length>2){
+  desc.textContent=lineas.slice(0,2).join(' ');
+  desc.insertAdjacentHTML('afterend',`<details class="mas"><summary>Ver descripción completa</summary><ul>${lineas.slice(2).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`);
+ }
+ // colores o modelos como botones
+ const sel=$('color');
+ if(sel){
+  const chips=document.createElement('div');chips.className='opciones';
+  chips.innerHTML=[...sel.options].map((o,i)=>`<button type="button" aria-pressed="${!i}">${esc(o.value)}</button>`).join('');
+  sel.after(chips);sel.hidden=true;
+  chips.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;sel.value=b.textContent;[...chips.children].forEach(x=>x.setAttribute('aria-pressed',x===b));sel.dispatchEvent(new Event('change'))};
+ }
+ // cantidad con botones − y +
+ const cant=$('cant'),paso=document.createElement('div');paso.className='paso';
+ cant.before(paso);paso.append(cant);
+ cant.insertAdjacentHTML('beforebegin','<button type="button" data-p="-1" aria-label="Menos">−</button>');
+ cant.insertAdjacentHTML('afterend','<button type="button" data-p="1" aria-label="Más">+</button>');
+ paso.onclick=ev=>{const d=+ev.target.dataset.p;if(d){ev.preventDefault();cant.value=Math.max(1,(+cant.value||1)+d)}};
+ // barra de compra siempre visible
+ const barra=document.createElement('div');barra.className='compra';
+ const pedir=$('pedir'),anadir=pedir.nextElementSibling;
+ barra.append(anadir,pedir);col.append(barra);
+ anadir.textContent='+ Cotización';
+ det.scrollTop=0;col.scrollTop=0;
+});
